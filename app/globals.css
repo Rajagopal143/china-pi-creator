@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+/* Purchase Order document — ported from the original PO.html template */
+/* ------------------------------------------------------------------ */
+.po-page-wrap {
+  background-color: #eaeded;
+  color: #333;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 11px;
+  padding: 20px;
+}
+
+.po-toolbar {
+  max-width: 210mm;
+  margin: 0 auto 15px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #fff;
+  padding: 15px;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.po-controls-left {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.po-select {
+  padding: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+}
+
+.po-btn {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 13px;
+  color: #fff;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.po-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.po-btn-print {
+  background: #2ecc71;
+}
+.po-btn-add {
+  background: #3498db;
+}
+.po-btn-save {
+  background: #16a085;
+}
+.po-btn-edit {
+  background: #f39c12;
+}
+.po-btn-danger {
+  background: #e74c3c;
+}
+.po-btn-muted {
+  background: #7f8c8d;
+}
+.po-btn-delete {
+  background: #e74c3c;
+  color: #fff;
+  padding: 2px 6px;
+  font-size: 10px;
+  border-radius: 3px;
+  border: none;
+  cursor: pointer;
+}
+
+.po-container {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 20px;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-sizing: border-box;
+  color: #333;
+}
+.po-container table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+.po-container th,
+.po-container td {
+  border: 1px solid #000;
+  padding: 6px;
+  text-align: left;
+  vertical-align: top;
+}
+.po-container th {
+  background-color: #f8f9fa;
+  font-weight: bold;
+}
+.po-text-center {
+  text-align: center;
+}
+.po-text-right {
+  text-align: right;
+}
+.po-header-title {
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+  border-bottom: 2px solid #000;
+  padding-bottom: 5px;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+.po-logo-box {
+  border: 3px double #000;
+  padding: 15px;
+  display: inline-block;
+  font-weight: bold;
+  font-size: 22px;
+  letter-spacing: 2px;
+}
+
+/* Inline editable fields */
+.po-editable {
+  background-color: #fffde7;
+  outline: none;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  min-width: 40px;
+}
+.po-editable:focus {
+  background-color: #fff;
+  box-shadow: 0 0 3px #3498db;
+}
+.po-cell-input {
+  width: 90%;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+.po-cell-input:focus {
+  background: #fffde7;
+  outline: 1px solid #3498db;
+}
+.po-num-input {
+  text-align: center;
+}
+
+.po-foot-row {
+  font-weight: bold;
+  background: #f8f9fa;
+}
+.po-amount-words {
+  font-weight: bold;
+  color: #111;
+  min-height: 30px;
+  margin-top: 5px;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+.po-sign-table {
+  margin-top: 40px;
+}
+.po-generated {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 10px;
+  color: #666;
+}
+
+@media print {
+  body {
+    background: none;
+  }
+  .po-page-wrap {
+    background: none !important;
+    padding: 0 !important;
+  }
+  .no-print,
+  .po-btn-delete {
+    display: none !important;
+  }
+  .po-container {
+    box-shadow: none;
+    padding: 0;
+    width: 100%;
+    margin: 0;
+  }
+  .po-editable,
+  .po-cell-input {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+  }
+  td {
+    border: 1px solid #000 !important;
+  }
+}

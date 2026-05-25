@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>-</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 11px;
+            margin: 0;
+            padding: 20px;
+            background-color: #eaeded;
+            color: #333;
+        }
+        .no-print-section {
+            max-width: 210mm;
+            margin: 0 auto 15px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .controls-left {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .select-currency {
+            padding: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            background: #fff;
+            cursor: pointer;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .btn-print { background: #2ecc71; color: white; }
+        .btn-add { background: #3498db; color: white; }
+        .btn-delete { background: #e74c3c; color: white; padding: 2px 6px; font-size: 10px; border-radius: 3px; border:none; cursor:pointer;}
+        
+        .po-container {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20px;
+            margin: 0 auto;
+            background: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 8px;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 6px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th { background-color: #f8f9fa; font-weight: bold; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .header-title {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        .editable {
+            background-color: #fffde7;
+            outline: none;
+            display: inline-block;
+            min-width: 10px;
+        }
+        .editable:focus {
+            background-color: #fff;
+            box-shadow: 0 0 3px #3498db;
+        }
+        .item-row input {
+            width: 90%;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+        }
+        .item-row input:focus {
+            background: #fffde7;
+            outline: 1px solid #3498db;
+        }
+        .num-input { text-align: center; }
+        @media print {
+            body { background: none; padding: 0; }
+            .po-container { box-shadow: none; padding: 0; width: 100%; margin: 0; }
+            .no-print-section, .btn-delete { display: none !important; }
+            .editable { background-color: transparent; }
+            td { border: 1px solid #000 !important; }
+            input { border: none !important; background: transparent !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Control Panel -->
+    <div class="no-print-section">
+        <div class="controls-left">
+            <button class="btn btn-add" onclick="addItemRow()">➕ Add New Item</button>
+            <div>
+                <label style="font-weight: bold; font-size: 13px;">Select Currency: </label>
+                <select id="currencySelect" class="select-currency" onchange="calculateTotal()">
+                    <option value="CNY">CNY (¥) - Chinese Yuan</option>
+                    <option value="INR">INR (₹) - Indian Rupee</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-print" onclick="triggerPrint()">🖨️ Save as PDF / Print</button>
+    </div>
+
+    <div class="po-container" id="poPage">
+        <!-- Main Header -->
+        <div class="header-title">PURCHASE ORDER</div>
+        
+        <!-- Company Info Table -->
+        <table>
+            <tr>
+                <td style="width: 65%;">
+                    <strong style="font-size: 14px;">Maa Laxmi E-Vehicles Private Limited</strong><br>
+                    <span class="editable" contenteditable="true">HSIDC, Delhi Pull, Sirsa -125055</span><br>
+                    Ph.No: <span class="editable" contenteditable="true">02125285555</span> Email: <span class="editable" contenteditable="true">info@yakuza.com</span><br>
+                    Website: <span class="editable" contenteditable="true">://yakuzavehicles.com</span><br>
+                    CIN No: <span class="editable" contenteditable="true"></span> PAN No: <span class="editable" contenteditable="true">AANCM0950F</span><br>
+                    GSTIN: <span class="editable" contenteditable="true">06AANCM0950F1ZK</span><br><br>
+                    <strong>PO No:</strong> <span class="editable" contenteditable="true">PO/IM/26-27/00</span> &nbsp;&nbsp;&nbsp;&nbsp; <strong>PO Date:</strong> <span class="editable" contenteditable="true">00/04/2026</span>
+                </td>
+                <td style="width: 35%; text-align: center; vertical-align: middle;">
+                    <div style="border: 3px double #000; padding: 15px; display: inline-block; font-weight: bold; font-size: 22px; letter-spacing: 2px;">
+                        <img src="https://dn9ubxf6abll.cloudfront.net/uploads/oem_profile/fe390298-b555-429d-8217-000e1cb23bc9.jpg">
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Vendor & Delivery Details -->
+        <table>
+            <tr>
+                <th style="width: 50%;">Vendor Details</th>
+                <th style="width: 50%;">Delivery & Payment Terms</th>
+            </tr>
+            <tr>
+                <td>
+                   
+                    Vendor Name: <span class="editable" contenteditable="true">JIPIN MOTOR CYCLE (WUXI) CO., LTD.</span><br>
+                    Address: <span class="editable" contenteditable="true">No. 301 BLOCK B ARIA E, HARER CHUANGZ HI VALLEY , ANZHEN  Wuxi City, China</span><br>
+                    Contact Person: <span class="editable" contenteditable="true"></span> Phone: <span class="editable" contenteditable="true">+8613771005079</span>
+                </td>
+                <td>
+                    
+                    Payment Terms: <span class="editable" contenteditable="true">TT 30% PREPAYMENT 70% OA 60 DAYS</span><br>
+                    Delivery Date: <span class="editable" contenteditable="true">NA</span><br>
+                    Destination: <span class="editable" contenteditable="true">Haryana</span>
+                </td>
+            </tr>
+            <tr>
+                <th>Billing Address</th>
+                <th>Delivery Address</th>
+            </tr>
+            <tr>
+                <td>
+                    <strong>Maa Laxmi E-Vehicles Private Limited</strong><br>
+                    <span class="editable" contenteditable="true">HSIDC, Delhi Pull, Sirsa -125055</span><br>
+                    GSTIN: <span class="editable" contenteditable="true">06AANCM0950F1ZK</span><br>
+                    State Name: <span class="editable" contenteditable="true">Haryana State Code: 06</span>
+                </td>
+                <td>
+                    <strong>Haryana Warehouse-2B</strong><br>
+                    <span class="editable" contenteditable="true">HSHDC, Delhi Pull Industrial Area, Sirsa, Haryana 125055</span><br>
+                    GSTIN: <span class="editable" contenteditable="true">06AANCM0950F1ZK</span><br>
+                    State Name: <span class="editable" contenteditable="true">Haryana State Code: 06</span>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Items Table -->
+        <table id="itemsTable">
+            <thead>
+                <tr>
+                    <th style="width: 4%;" class="text-center">S.No</th>
+                    <th style="width: 36%;">Description of Goods</th>
+                    <th style="width: 14%;" class="text-center">HSN/SAC</th>
+                    <th style="width: 10%;" class="text-center">Quantity</th>
+                    <th style="width: 8%;" class="text-center">UOM</th>
+                    <th style="width: 12%;" class="text-right">Rate (<span class="curr-sym">¥</span>)</th>
+                    <th style="width: 12%;" class="text-right">Amount (<span class="curr-sym">¥</span>)</th>
+                    <th style="width: 4%;" class="text-center"></th>
+                </tr>
+            </thead>
+            <tbody id="itemBody">
+                <tr class="item-row">
+                    <td class="text-center s-no">1</td>
+                    <td><input type="text" value="Scooter spare parts"></td>
+                    <td><input type="text" class="num-input" value="87116010"></td>
+                    <td><input type="number" class="num-input qty-field" value="1500" oninput="calculateTotal()"></td>
+                    <td><input type="text" class="num-input" value="SET"></td>
+                    <td><input type="number" style="text-align: right;" class="rate-field" value="1580" oninput="calculateTotal()"></td>
+                    <td class="text-right amount-field">2370000.00</td>
+                    <td class="text-center"><button class="btn-delete" onclick="deleteRow(this)">❌</button></td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr style="font-weight: bold; background: #f8f9fa;">
+                    <td colspan="3" class="text-right">Total:</td>
+                    <td id="totalQty" class="text-center">1500</td>
+                    <td colspan="2"></td>
+                    <td class="text-right"><span class="curr-sym">¥</span> <span id="totalAmountTable">2370000.00</span></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Tax and Total Breakdown -->
+        <table style="margin-top: 10px;">
+            <tr>
+                <td style="width: 55%;">
+                    <strong>Amount in Words:</strong><br>
+                    <div id="amountInWords" style="font-weight: bold; color: #111; min-height: 30px; margin-top: 5px; font-size: 11px; text-transform: capitalize;"></div>
+                </td>
+                <td style="width: 45%; padding: 0;">
+                    <table style="margin: 0; border: none; width: 100%;">
+                        <tr>
+                            <td style="border: none; border-bottom: 1px solid #000; padding: 4px;">Total Value:</td>
+                            <td style="border: none; border-bottom: 1px solid #000; padding: 4px;" class="text-right"><span class="curr-sym">¥</span> <span id="subTotal">2370000.00</span></td>
+                        </tr>
+                        <tr>
+                            <td style="border: none; border-bottom: 1px solid #000; padding: 4px;">Tax Amount:</td>
+                            <td style="border: none; border-bottom: 1px solid #000; padding: 4px;" class="text-right"><span class="curr-sym">¥</span> <input type="number" id="taxInput" value="0.00" style="text-align:right; width:80px; border:none; background:#fffde7;" oninput="calculateTotal()"></td>
+                        </tr>
+                        <tr>
+                            <td style="border: none; padding: 4px;"><strong>Grand Total:</strong></td>
+                            <td style="border: none; padding: 4px;" class="text-right"><strong><span class="curr-sym">¥</span> <span id="grandTotal">2370000.00</span></strong></td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Footer / Signatures -->
+        <table style="margin-top: 40px; border: none;">
+            <tr style="height: 70px;">
+                <td style="border: 1px solid #000; width: 33%; vertical-align: bottom; padding-bottom: 5px;" class="text-center">Seller Signature</td>
+                <td style="border: 1px solid #000; width: 34%; vertical-align: bottom; padding-bottom: 5px;" class="text-center">Broker Signature</td>
+                <td style="border: 1px solid #000; width: 33%; vertical-align: bottom; padding-bottom: 5px;" class="text-center">Authorized Signature</td>
+            </tr>
+        </table>
+
+        <div style="text-align: center; margin-top: 20px; font-size: 10px; color: #666;">
+            This is a Computer Generated Document
+        </div>
+    </div>
+
+    <script>
+        function triggerPrint() {
+            window.focus();
+            setTimeout(function() {
+                window.print();
+            }, 500);
+        }
+
+        function addItemRow() {
+            const tbody = document.getElementById('itemBody');
+            const rowCount = tbody.rows.length + 1;
+            
+            const tr = document.createElement('tr');
+            tr.className = 'item-row';
+            tr.innerHTML = `
+                <td class="text-center s-no">${rowCount}</td>
+                <td><input type="text" placeholder="Item Name"></td>
+                <td><input type="text" class="num-input" placeholder="HSN"></td>
+                <td><input type="number" class="num-input qty-field" value="0" oninput="calculateTotal()"></td>
+                <td><input type="text" class="num-input" value="PCS"></td>
+                <td><input type="number" style="text-align: right;" class="rate-field" value="0" oninput="calculateTotal()"></td>
+                <td class="text-right amount-field">0.00</td>
+                <td class="text-center"><button class="btn-delete" onclick="deleteRow(this)">❌</button></td>
+            `;
+            tbody.appendChild(tr);
+            calculateTotal();
+        }
+
+        function deleteRow(btn) {
+            const row = btn.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+            updateSerialNumbers();
+            calculateTotal();
+        }
+
+        function updateSerialNumbers() {
+            const rows = document.querySelectorAll('#itemBody .item-row');
+            rows.forEach((row, index) => {
+                row.querySelector('.s-no').innerText = index + 1;
+            });
+        }
+
+        function calculateTotal() {
+            const rows = document.querySelectorAll('#itemBody .item-row');
+            const currency = document.getElementById('currencySelect').value;
+            const sym = currency === 'CNY' ? '¥' : '₹';
+            
+            // Update all symbols on page
+            document.querySelectorAll('.curr-sym').forEach(el => el.innerText = sym);
+
+            let totalQty = 0;
+            let totalAmount = 0;
+
+            rows.forEach(row => {
+                const qty = parseFloat(row.querySelector('.qty-field').value) || 0;
+                const rate = parseFloat(row.querySelector('.rate-field').value) || 0;
+                const amount = qty * rate;
+                
+                row.querySelector('.amount-field').innerText = amount.toFixed(2);
+                totalQty += qty;
+                totalAmount += amount;
+            });
+
+            const tax = parseFloat(document.getElementById('taxInput').value) || 0;
+            const finalGrandTotal = totalAmount + tax;
+
+            document.getElementById('totalQty').innerText = totalQty;
+            document.getElementById('totalAmountTable').innerText = totalAmount.toFixed(2);
+            document.getElementById('subTotal').innerText = totalAmount.toFixed(2);
+            document.getElementById('grandTotal').innerText = finalGrandTotal.toFixed(2);
+
+            // Auto Word Converter based on Currency type
+            let totalRounded = Math.round(finalGrandTotal);
+            if (currency === 'CNY') {
+                document.getElementById('amountInWords').innerText = internationalWords(totalRounded) + " Chinese Yuan Only";
+            } else {
+                document.getElementById('amountInWords').innerText = inrWords(totalRounded) + " Rupees Only";
+            }
+        }
+
+        // Indian Rupee (Lakh/Crore) Format
+        function inrWords(num) {
+            const a = ['','One ','Two ','Three ','Four ','Five ','Six ','Seven ','Eight ','Nine ','Ten ','Eleven ','Twelve ','Thirteen ','Fourteen ','Fifteen ','Sixteen ','Seventeen ','Eighteen ','Nineteen '];
+            const b = ['', '', 'Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+            if (num === 0) return 'Zero';
+            let n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+            if (!n) return ''; 
+            let str = '';
+            str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'Crore ' : '';
+            str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'Lakh ' : '';
+            str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + 'Thousand ' : '';
+            str += (n[4] != 0) ? (a[Number(n[4])] || b[n[4][0]] + ' ' + a[n[4][1]]) + 'Hundred ' : '';
+            str += (n[5] != 0) ? ((str != '') ? 'and ' : '') + (a[Number(n[5])] || b[n[5][0]] + ' ' + a[n[5][1]]) : '';
+            return str.trim();
+        }
+
+        // CNY/International (Million/Billion) Format
+        function internationalWords(num) {
+            const a = ['','One ','Two ','Three ','Four ','Five ','Six ','Seven ','Eight ','Nine ','Ten ','Eleven ','Twelve ','Thirteen ','Fourteen ','Fifteen ','Sixteen ','Seventeen ','Eighteen ','Nineteen '];
+            const b = ['', '', 'Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+            if (num === 0) return 'Zero';
+            
+            function helper(n) {
+                let str = "";
+                if (n >= 100) {
+                    str += a[Math.floor(n / 100)] + "Hundred ";
+                    n %= 100;
+                }
+                if (n >= 20) {
+                    str += b[Math.floor(n / 10)] + " ";
+                    n %= 10;
+                }
+                if (n > 0) {
+                    str += a[n] + " ";
+                }
+                return str;
+            }
+
+            let str = "";
+            if (Math.floor(num / 1000000000) > 0) {
+                str += helper(Math.floor(num / 1000000000)) + "Billion ";
+                num %= 1000000000;
+            }
+            if (Math.floor(num / 1000000) > 0) {
+                str += helper(Math.floor(num / 1000000)) + "Million ";
+                num %= 1000000;
+            }
+            if (Math.floor(num / 1000) > 0) {
+                str += helper(Math.floor(num / 1000)) + "Thousand ";
+                num %= 1000;
+            }
+            if (num > 0) {
+                str += helper(num);
+            }
+            return str.trim();
+        }
+
+        window.onload = calculateTotal;
+    </script>
+</body>
+</html>
